@@ -20,7 +20,7 @@ public readonly record struct OrderId
         Value = value;
     }
 
-    public static OrderId New() => new(Guid.CreateVersion7());
+    public static OrderId New() => new(Guid.CreateVersion7());  // CreateVersion7 instead of NewGuid since the former adds a timestamp to new IDs
 
     public override string ToString() => Value.ToString();
 }
