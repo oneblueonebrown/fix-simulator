@@ -25,6 +25,7 @@ public sealed class Order
     public bool IsActive => !IsTerminal;
 
     public Order(
+        OrderId id,
         TraderId traderId,
         string? clOrdId,
         string? symbol,
@@ -35,6 +36,8 @@ public sealed class Order
         Price? limitPrice,
         DateTimeOffset createdAt)
     {
+        if (id.Value == Guid.Empty)
+            throw new ArgumentException("Order ID cannot be empty.", nameof(id));
         ArgumentException.ThrowIfNullOrWhiteSpace(clOrdId);
         ArgumentNullException.ThrowIfNull(symbol);
 
@@ -55,7 +58,7 @@ public sealed class Order
             throw new ArgumentException("Market orders cannot have a price.", nameof(limitPrice));
             // TODO: Market orders could ignore the price limit, we can avoid this exception
 
-            Id = OrderId.New();
+            Id = id;
             TraderId = traderId;
             ClOrdId = clOrdId;
             Symbol = symbol;
