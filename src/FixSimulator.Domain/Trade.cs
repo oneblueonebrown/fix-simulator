@@ -12,6 +12,7 @@ public sealed record Trade
     public DateTimeOffset ExecutedAt { get; }
 
     public Trade(
+        TradeId id,
         string? symbol,
         Price price,
         Quantity quantity,
@@ -20,6 +21,8 @@ public sealed record Trade
         Side aggressorSide,
         DateTimeOffset executedAt)
     {
+        IdGuard.ThrowIfEmpty(id);
+
         ArgumentException.ThrowIfNullOrWhiteSpace(symbol);
 
         if (quantity.IsZero)
@@ -31,7 +34,7 @@ public sealed record Trade
         if (!Enum.IsDefined(aggressorSide))
             throw new ArgumentOutOfRangeException(nameof(aggressorSide), aggressorSide, "Unknown side.");
 
-        Id = TradeId.New();
+        Id = id;
         Symbol = symbol;
         Price = price;
         Quantity = quantity;

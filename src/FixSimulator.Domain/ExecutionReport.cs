@@ -19,9 +19,12 @@ public sealed record ExecutionReport
     public string? RejectionReason { get; }
     public DateTimeOffset TransactTime { get; }
 
-    private ExecutionReport(Order order, ExecType execType, Trade? trade, DateTimeOffset transactTime)
+    private ExecutionReport(ExecutionReportId id, Order order, ExecType execType, Trade? trade, DateTimeOffset transactTime)
     {
-        Id = ExecutionReportId.New();
+
+        IdGuard.ThrowIfEmpty(id);
+
+        Id = id;
         OrderId = order.Id;
         TraderId = order.TraderId;
         ClOrdId = order.ClOrdId;
@@ -39,15 +42,17 @@ public sealed record ExecutionReport
         TransactTime = transactTime;
     }
 
-    public static ExecutionReport ForNew(Order order, DateTimeOffset transactTime)
+    public static ExecutionReport ForNew(ExecutionReportId id, Order order, DateTimeOffset transactTime)
     {
         ArgumentNullException.ThrowIfNull(order);
         EnsureStatus(order, OrderStatus.New);
-        return new ExecutionReport(order, ExecType.New, trade: null, transactTime);
+        return new ExecutionReport(id, order, ExecType.New, trade: null, transactTime);
     }
 
-    public static ExecutionReport ForFill(Order order, Trade trade, DateTimeOffset transactTime)
+    public static ExecutionReport ForFill(ExecutionReportId id, Order order, Trade trade, DateTimeOffset transactTime)
     {
+        IdGuard.ThrowIfEmpty(id);
+
         ArgumentNullException.ThrowIfNull(order);
         ArgumentNullException.ThrowIfNull(trade);
 
@@ -62,22 +67,25 @@ public sealed record ExecutionReport
                 $"Cannot report a fill for order {order.Id}, status {order.Status}")
         };
 
-        return new ExecutionReport(order, execType, trade, transactTime);
+        return new ExecutionReport(id, order, execType, trade, transactTime);
     }
 
-    public static ExecutionReport ForCancellation(Order order, DateTimeOffset transactTime)
+    public static ExecutionReport ForCancellation(ExecutionReportId id, Order order, DateTimeOffset transactTime)
     {
+        IdGuard.ThrowIfEmpty(id);
         ArgumentNullException.ThrowIfNull(order);
         EnsureStatus(order, OrderStatus.Cancelled);
 
-        return new ExecutionReport(order, ExecType.Cancellation, trade: null, transactTime);
+        return new ExecutionReport(id, order, ExecType.Cancellation, trade: null, transactTime);
     }
 
-    public static ExecutionReport ForRejection(Order order, DateTimeOffset transactTime)
+    public static ExecutionReport ForRejection(ExecutionReportId id, Order order, DateTimeOffset transactTime)
     {
+        IdGuard.ThrowIfEmpty(id);
+
         ArgumentNullException.ThrowIfNull(order);
         EnsureStatus(order, OrderStatus.Rejected);
-        return new ExecutionReport(order, ExecType.Rejection, trade: null, transactTime);
+        return new ExecutionReport(id, order, ExecType.Rejection, trade: null, transactTime);
     }
 
     private static void EnsureStatus(Order order, OrderStatus expected)

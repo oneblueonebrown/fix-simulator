@@ -1,6 +1,6 @@
 ﻿namespace FixSimulator.Domain;
 
-public readonly record struct ExecutionReportId
+public readonly record struct ExecutionReportId:  IStronglyTypedId
 {
     public Guid Value { get; }
 

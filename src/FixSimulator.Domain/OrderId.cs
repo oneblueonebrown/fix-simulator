@@ -1,6 +1,6 @@
 ﻿namespace FixSimulator.Domain;
 
-public readonly record struct OrderId
+public readonly record struct OrderId: IStronglyTypedId
 {
     public Guid Value { get; }
 
@@ -12,10 +12,7 @@ public readonly record struct OrderId
      * This is called rehydration.
      */
     {
-        if (value == Guid.Empty)
-        {
-            throw new ArgumentException("OrderId cannot be empty", nameof(value));
-        }
+        IdGuard.ThrowIfEmpty(value);
 
         Value = value;
     }

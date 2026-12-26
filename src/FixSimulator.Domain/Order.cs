@@ -36,8 +36,8 @@ public sealed class Order
         Price? limitPrice,
         DateTimeOffset createdAt)
     {
-        if (id.Value == Guid.Empty)
-            throw new ArgumentException("Order ID cannot be empty.", nameof(id));
+        IdGuard.ThrowIfEmpty(id);
+
         ArgumentException.ThrowIfNullOrWhiteSpace(clOrdId);
         ArgumentNullException.ThrowIfNull(symbol);
 

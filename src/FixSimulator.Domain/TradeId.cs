@@ -1,15 +1,12 @@
 ﻿namespace FixSimulator.Domain;
 
-public readonly record struct TradeId
+public readonly record struct TradeId:  IStronglyTypedId
 {
     public Guid Value { get; }
 
     public TradeId(Guid value)
     {
-        if (value == Guid.Empty)
-        {
-            throw new ArgumentException("TradeId cannot be empty", nameof(value));
-        }
+        IdGuard.ThrowIfEmpty(value);
 
         Value = value;
     }
