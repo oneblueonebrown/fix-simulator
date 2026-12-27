@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [main]
+  pull_request:
 
 jobs:
   build-and-test:
@@ -21,7 +22,7 @@ jobs:
 
       - name: Restore
         run: dotnet restore fix-simulator.slnx
-        
+
       - name: Build
         run: dotnet build fix-simulator.slnx --no-restore --configuration Release
 
